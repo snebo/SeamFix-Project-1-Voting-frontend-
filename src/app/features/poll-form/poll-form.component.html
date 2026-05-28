@@ -57,8 +57,8 @@
               formControlName="state"
               id="state">
               <option disabled value="">Select a state</option>
-              @for (state of nigerianStates; track state) {
-                <option [value]="state">{{ state }}</option>
+              @for (state of nigerianStates; track state.value) {
+                <option [value]="state.value">{{ state.label }}</option>
               }
             </select>
           </div>

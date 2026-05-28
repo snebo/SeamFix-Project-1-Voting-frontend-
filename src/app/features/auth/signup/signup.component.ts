@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { TokenService } from '../../../core/services/token.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Router, RouterLink } from '@angular/router';
+import { NIGERIAN_STATES } from '../../../core/constants/nigerian-states.constant';
 
 @Component({
   selector: 'app-signup',
@@ -20,45 +21,7 @@ export class SignupComponent {
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
 
-  readonly nigerianStates = [
-    'Abia',
-    'Adamawa',
-    'Akwa Ibom',
-    'Anambra',
-    'Bauchi',
-    'Bayelsa',
-    'Benue',
-    'Borno',
-    'Cross River',
-    'Delta',
-    'Ebonyi',
-    'Edo',
-    'Ekiti',
-    'Enugu',
-    'Gombe',
-    'Imo',
-    'Jigawa',
-    'Kaduna',
-    'Kano',
-    'Katsina',
-    'Kebbi',
-    'Kogi',
-    'Kwara',
-    'Lagos',
-    'Nasarawa',
-    'Niger',
-    'Ogun',
-    'Ondo',
-    'Osun',
-    'Oyo',
-    'Plateau',
-    'Rivers',
-    'Sokoto',
-    'Taraba',
-    'Yobe',
-    'Zamfara',
-    'FCT',
-  ];
+  readonly nigerianStates = NIGERIAN_STATES;
 
   readonly signupForm = this.fb.nonNullable.group({
     firstName: ['', [Validators.required]],

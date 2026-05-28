@@ -4,6 +4,7 @@ import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PollService } from '../../services/poll.service';
 import { ToastService } from '../../core/services/toast.service';
+import { NIGERIAN_STATES } from '../../core/constants/nigerian-states.constant';
 
 @Component({
   selector: 'app-poll-form',
@@ -16,45 +17,7 @@ export class PollFormComponent implements OnInit {
   pollId = signal<string | null>(null);
   isEditMode = signal(false);
   loading = signal(false);
-  readonly nigerianStates = [
-    'Abia',
-    'Adamawa',
-    'Akwa Ibom',
-    'Anambra',
-    'Bauchi',
-    'Bayelsa',
-    'Benue',
-    'Borno',
-    'Cross River',
-    'Delta',
-    'Ebonyi',
-    'Edo',
-    'Ekiti',
-    'Enugu',
-    'Gombe',
-    'Imo',
-    'Jigawa',
-    'Kaduna',
-    'Kano',
-    'Katsina',
-    'Kebbi',
-    'Kogi',
-    'Kwara',
-    'Lagos',
-    'Nasarawa',
-    'Niger',
-    'Ogun',
-    'Ondo',
-    'Osun',
-    'Oyo',
-    'Plateau',
-    'Rivers',
-    'Sokoto',
-    'Taraba',
-    'Yobe',
-    'Zamfara',
-    'FCT',
-  ];
+  readonly nigerianStates = NIGERIAN_STATES;
   private readonly fb = inject(FormBuilder);
   pollForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(5)]],
