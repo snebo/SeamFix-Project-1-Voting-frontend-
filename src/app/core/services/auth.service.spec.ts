@@ -75,6 +75,7 @@ describe('AuthService', () => {
   it('should logout and clear auth state', () => {
     const clearSpy = vi.spyOn(tokenService, 'clearTokens');
     service.logout();
+    httpMock.expectOne(`${environment.apiUrl}/auth/sign-out`).flush(null);
     expect(clearSpy).toHaveBeenCalled();
     expect(service.isAuthenticated()).toBe(false);
   });

@@ -19,7 +19,7 @@
       {{ isEditMode() ? 'Update' : 'Create New' }} Poll
     </h1>
     <p class="mt-4 text-lg text-gray-600 max-w-2xl">
-      {{ isEditMode() ? 'Modify the existing poll details and options below.' : 'Fill in the information below to launch a new community poll.' }}
+      {{ isEditMode() ? 'Change the title, description or closing date. Options are fixed once a poll is open.' : 'Fill in the information below to launch a new community poll.' }}
     </p>
   </div>
 
@@ -77,7 +77,7 @@
       <div class="pt-8 border-t border-gray-50">
         <div class="flex items-center justify-between mb-6">
           <label class="block text-sm font-black text-gray-900 uppercase tracking-widest">Poll Options</label>
-          <button (click)="addOption()"
+          <button (click)="addOption()" [hidden]="isEditMode()"
                   class="text-sm font-bold text-blue-600 hover:text-blue-700 flex items-center gap-2"
                   type="button">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,7 +96,7 @@
                        formControlName="label"
                        type="text">
               </div>
-              <button (click)="removeOption(i)" [title]="'Remove option ' + (i + 1)"
+               <button (click)="removeOption(i)" [hidden]="isEditMode()" [title]="'Remove option ' + (i + 1)"
                       class="mt-4 p-2 text-gray-300 hover:text-red-600 transition-colors"
                       type="button">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

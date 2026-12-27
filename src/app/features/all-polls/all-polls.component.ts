@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { of, switchMap } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { PollResponse, PollService } from '../../services/poll.service';
 import { UserService } from '../../services/user.service';
@@ -39,11 +40,12 @@ export class AllPollsComponent implements OnInit {
   }
 
   loadPolls(): void {
-    const user = this.userService.currentUser();
-    if (!user) return;
+    // On a page refresh the profile has not arrived yet, so ask for it.
+    const current = this.userService.currentUser();
+    const user$ = current ? of(current) : this.userService.getProfile();
 
     this.loading.set(true);
-    this.pollService.getPolls(user.state).subscribe({
+    user$.pipe(switchMap((user) => this.pollService.getPolls(user.state))).subscribe({
       next: (polls) => {
         this.polls.set(polls);
         this.totalPolls.set(polls.length);
