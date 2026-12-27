@@ -5,57 +5,22 @@ import { ToastService } from '../../services/toast.service';
 @Component({
   selector: 'app-toast',
   standalone: true,
-  imports: [],
   template: `
-    <div class="toast-container">
+    <div class="stack" aria-live="polite">
       @for (toast of toastService.activeToasts(); track toast.id) {
-        <div class="toast" [class]="toast.type">
-          {{ toast.message }}
-          <button (click)="toastService.remove(toast.id)">×</button>
+        <div class="toast rise" [class]="toast.type">
+          <span>{{ toast.message }}</span>
+          <button (click)="toastService.remove(toast.id)" aria-label="Dismiss">×</button>
         </div>
       }
     </div>
   `,
-  styles: [
-    `
-      .toast-container {
-        position: fixed;
-        top: 80px;
-        right: 20px;
-        z-index: 1000;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .toast {
-        padding: 12px 20px;
-        border-radius: 4px;
-        color: white;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        min-width: 200px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-      }
-      .success {
-        background-color: #4caf50;
-      }
-      .error {
-        background-color: #f44336;
-      }
-      .info {
-        background-color: #2196f3;
-      }
-      button {
-        background: none;
-        border: none;
-        color: white;
-        font-size: 20px;
-        cursor: pointer;
-        margin-left: 10px;
-      }
-    `,
-  ],
+  styles: `
+    .stack { position: fixed; left: 50%; transform: translateX(-50%); bottom: 5.5rem; z-index: 1000; display: flex; flex-direction: column; gap: .5rem; width: min(26rem, calc(100vw - 2rem)); }
+    .toast { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1.1rem; border-radius: 1rem; color: #fff; background: var(--color-forest); box-shadow: 0 16px 32px -16px #000a; font-weight: 500; }
+    .error { background: var(--color-danger); }
+    button { font-size: 1.4rem; line-height: 1; }
+  `,
 })
 export class ToastComponent {
   protected readonly toastService = inject(ToastService);

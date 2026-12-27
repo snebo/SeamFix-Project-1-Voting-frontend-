@@ -8,8 +8,7 @@ export interface User {
   email: string;
   state: string;
   roles: string[];
-  firstName?: string;
-  lastName?: string;
+  name?: string;
 }
 
 export interface UserProfile {

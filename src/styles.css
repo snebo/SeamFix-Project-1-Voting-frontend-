@@ -1,3 +1,82 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@font-face { font-family: Display; src: url('/fonts/display.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Body; src: url('/fonts/body.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+
+@theme {
+  --font-display: Display, ui-sans-serif, sans-serif;
+  --font-sans: Body, ui-sans-serif, system-ui, sans-serif;
+  --color-forest: #0b2e22;
+  --color-moss: #17503b;
+  --color-paper: #f3f5f0;
+  --color-ink: #101c16;
+  --color-muted: #55675e;
+  --color-line: #dbe2da;
+  --color-thumb: #5a2ed6;
+  --color-thumb-soft: #ece6fd;
+  --color-marigold: #f5b53f;
+  --color-danger: #b4233c;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-thumb); outline-offset: 2px; }
+  button, a, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .page { max-width: 72rem; margin-inline: auto; padding: 2rem 1.25rem 7rem; }
+  .title { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.02; font-weight: 700; }
+  .card { background: #fff; border: 1px solid var(--color-line); border-radius: 1.25rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .8rem 1.4rem; font-weight: 600; transition: transform .15s, background-color .2s, box-shadow .2s; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn:disabled { opacity: .5; }
+  .btn-primary { background: var(--color-thumb); color: #fff; }
+  .btn-primary:hover:not(:disabled) { box-shadow: 0 10px 24px -10px var(--color-thumb); }
+  .btn-light { background: #fff; color: var(--color-ink); border: 1px solid var(--color-line); }
+  .btn-light:hover:not(:disabled) { border-color: var(--color-ink); }
+  .btn-sun { background: var(--color-marigold); color: #2b1c00; }
+  .field { display: block; font-weight: 600; font-size: .95rem; }
+  .field input, .field select, .field textarea, .input { display: block; width: 100%; margin-top: .4rem; background: #fff; border: 1.5px solid var(--color-line); border-radius: .9rem; padding: .8rem 1rem; font-weight: 400; font-size: 1rem; transition: border-color .2s, box-shadow .2s; }
+  .field :is(input, select, textarea):focus, .input:focus { outline: none; border-color: var(--color-thumb); box-shadow: 0 0 0 4px var(--color-thumb-soft); }
+  .error-text { display: block; color: var(--color-danger); font-weight: 500; font-size: .85rem; margin-top: .35rem; }
+  .chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600; background: var(--color-paper); color: var(--color-muted); }
+  .chip-open { background: #dcf3e5; color: #0f6238; }
+  .chip-done { background: var(--color-thumb-soft); color: var(--color-thumb); }
+  .back { display: inline-block; color: var(--color-muted); font-weight: 600; margin-bottom: 1.5rem; }
+  .back:hover { color: var(--color-ink); }
+  .skeleton { border-radius: 1.25rem; background: linear-gradient(100deg, #e6ebe4 30%, #f8faf6 50%, #e6ebe4 70%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+
+  .bar-track { height: .6rem; border-radius: 999px; background: #e9ede7; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: inherit; background: var(--color-moss); transform-origin: left; animation: grow .9s cubic-bezier(.2,.8,.2,1) both; transition: width .6s; }
+  .bar-fill.lead { background: var(--color-marigold); }
+  .bar-fill.mine { background: var(--color-thumb); }
+
+  .ballot-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; text-align: left; background: #fff; border: 2px solid var(--color-line); border-radius: 1rem; padding: .9rem 1rem .9rem 1.25rem; font-weight: 600; font-size: 1.05rem; transition: border-color .2s, background-color .2s, transform .2s; }
+  .ballot-row:hover:not(:disabled) { border-color: var(--color-thumb); transform: translateX(4px); }
+  .ballot-row[aria-checked='true'] { border-color: var(--color-thumb); background: var(--color-thumb-soft); }
+  .ballot-box { flex: none; width: 4rem; height: 4rem; border-radius: .7rem; border: 2px dashed #b7c2b9; display: grid; place-items: center; background: #fff; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .rise { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+::view-transition-old(root) { animation: 180ms ease-in both fade-out; }
+::view-transition-new(root) { animation: 320ms cubic-bezier(.2,.8,.2,1) 80ms both fade-in; }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}

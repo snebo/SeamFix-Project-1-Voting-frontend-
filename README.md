@@ -2,7 +2,7 @@
 
 The web app for state-by-state polls: voters vote once in polls for their state and see results as charts; admins create, edit and close polls.
 
-Angular 21, Tailwind and Chart.js. The API is in [SeamFix-Project-1-Voting-backend-](https://github.com/snebo/SeamFix-Project-1-Voting-backend-) (NestJS, PostgreSQL).
+Angular 21 and Tailwind. The API is in [SeamFix-Project-1-Voting-backend-](https://github.com/snebo/SeamFix-Project-1-Voting-backend-) (NestJS, PostgreSQL).
 
 ## Try it
 

@@ -1,108 +1,53 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { UserProfile, UserService } from '../../services/user.service';
+import { RouterLink } from '@angular/router';
+import { CountUpComponent } from '../../shared/count-up.component';
+import { ThumbprintComponent } from '../../shared/thumbprint.component';
+import { initials, stateLabel } from '../../shared/poll-utils';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule],
+  imports: [DatePipe, RouterLink, CountUpComponent, ThumbprintComponent],
   template: `
-    <div class="max-w-2xl mx-auto p-6 sm:p-12 lg:p-20">
+    <div class="page !max-w-3xl">
       @if (loading()) {
-        <div class="flex justify-center items-center h-64">
-          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-900"></div>
-        </div>
+        <div class="skeleton h-80"></div>
       } @else if (error()) {
-        <div class="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-medium text-center">
-          {{ error() }}
-        </div>
-      } @else if (userProfile(); as profile) {
-        <!-- Header Section -->
-        <header class="mb-16">
-          <h1 class="text-xs font-black uppercase tracking-[0.3em] text-slate-400 mb-6">
-            User Account
-          </h1>
-          <div class="flex items-center gap-8">
-            <div
-              class="h-24 w-24 rounded-full bg-slate-900 flex items-center justify-center text-3xl font-light text-white"
-            >
-              {{ profile.name[0].toUpperCase() }}
-            </div>
-            <div>
-              <h2 class="text-4xl font-black text-slate-900 tracking-tight mb-1">
-                {{ profile.name }}
-              </h2>
-              <p class="text-lg text-slate-500 font-medium lowercase">{{ profile.email }}</p>
-            </div>
-          </div>
-        </header>
-
-        <!-- Information Grid -->
-        <div class="space-y-12">
-          <!-- Attributes -->
-          <section class="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div>
-              <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">
-                Location
-              </h3>
-              <p class="text-xl font-bold text-slate-900">{{ profile.state }}</p>
-            </div>
-            <div>
-              <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">
-                Account Type
-              </h3>
-              <div class="flex flex-wrap gap-2">
-                @for (role of profile.roles; track role) {
-                  <span
-                    class="px-3 py-1 bg-slate-100 rounded-full text-[10px] font-black uppercase tracking-wider text-slate-600"
-                  >
-                    {{ role }}
-                  </span>
-                }
-              </div>
-            </div>
-          </section>
-
-          <hr class="border-slate-100" />
-
-          <!-- Activity Summary -->
-          <section>
-            <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6">
-              Voting Activity
-            </h3>
-            <div class="flex items-baseline gap-3">
-              <span class="text-6xl font-black text-slate-900 tabular-nums leading-none">{{
-                profile.votes.length
-              }}</span>
-              <span class="text-lg font-bold text-slate-500 uppercase tracking-widest"
-                >Total Polls Participated</span
-              >
-            </div>
-          </section>
-
-          <hr class="border-slate-100" />
-
-          <!-- Meta -->
-          <footer class="pt-4">
-            <p class="text-[10px] text-slate-400 font-medium">
-              Member since {{ profile.created_at | date: 'MMMM yyyy' }}
-            </p>
-          </footer>
-        </div>
+        <p class="card p-6" role="alert">{{ error() }}</p>
+      } @else if (userProfile(); as me) {
+        <section class="id rise">
+          <app-thumbprint class="mark" />
+          <div class="who">{{ letters(me.name) }}</div>
+          <h1>{{ me.name }}</h1>
+          <p class="text-white/70 break-all">{{ me.email }}</p>
+          <dl>
+            <div><dt>State</dt><dd>{{ label(me.state) }}</dd></div>
+            <div><dt>Role</dt><dd class="capitalize">{{ me.roles.includes('admin') ? 'Admin' : 'Voter' }}</dd></div>
+            <div><dt>Member since</dt><dd>{{ me.created_at | date: 'MMMM y' }}</dd></div>
+          </dl>
+        </section>
+        <a routerLink="/analytics" class="card flex items-center justify-between p-6 mt-4 hover:border-thumb">
+          <span class="font-semibold text-lg">Polls you have voted in</span>
+          <app-count-up class="font-display text-5xl font-bold text-thumb" [value]="me.votes.length" />
+        </a>
       }
     </div>
   `,
-  styles: [
-    `
-      :host {
-        display: block;
-        background: white;
-        min-height: 100%;
-      }
-    `,
-  ],
+  styles: `
+    .id { position: relative; overflow: hidden; border-radius: 1.75rem; padding: 2rem; color: #fff; background: var(--color-forest); }
+    .mark { position: absolute; right: -2rem; top: -1rem; width: 14rem; color: #ffffff17; }
+    .who { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 999px; background: var(--color-marigold); color: #2b1c00; font-weight: 700; font-size: 1.4rem; margin-bottom: 1.25rem; }
+    h1 { font-size: 2.4rem; font-weight: 700; line-height: 1.1; }
+    dl { display: flex; flex-wrap: wrap; gap: 2.5rem; margin-top: 2rem; }
+    dt { font-size: .85rem; color: #ffffffa0; }
+    dd { font-weight: 700; font-size: 1.15rem; }
+  `,
 })
 export class MyProfileComponent implements OnInit {
+  readonly letters = initials;
+  readonly label = stateLabel;
   userProfile = signal<UserProfile | null>(null);
   loading = signal(true);
   error = signal('');

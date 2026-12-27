@@ -20,6 +20,13 @@ export const routes: Routes = [
   },
   {
     path: '',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./features/landing/landing.component').then((m) => m.LandingComponent),
+    canActivate: [guestGuard],
+  },
+  {
+    path: '',
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
@@ -64,11 +71,6 @@ export const routes: Routes = [
         path: 'poll/:id',
         loadComponent: () =>
           import('./features/poll-details/poll-details').then((m) => m.PollDetails),
-      },
-      {
-        path: '',
-        redirectTo: 'home',
-        pathMatch: 'full',
       },
     ],
   },
