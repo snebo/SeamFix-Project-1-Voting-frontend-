@@ -217,7 +217,7 @@ export class SidebarComponent {
   }
 
   logout(): void {
-    this.authService.logout({});
+    this.authService.logout();
     this.userService.clearUser();
     this.router.navigate(['/login']);
     if (window.innerWidth < 1024) {

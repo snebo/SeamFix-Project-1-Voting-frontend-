@@ -28,11 +28,15 @@ export class AuthService {
     );
   }
 
-  // does not take any data value
-  logout(data: any): void {
+  logout(): void {
+    // Send the request while the token is still there, so the server can revoke
+    // the refresh token. The interceptor reads the token when we subscribe.
+    this.http.post<void>(`${this.apiUrl}/auth/sign-out`, {}).subscribe({ error: () => {} });
+    this.clearSession();
+  }
+
+  clearSession(): void {
     this.tokenService.clearTokens();
-    // clear the refresh token
-    this.http.post<void>(`${this.apiUrl}/auth/sign-out`, data).pipe()
     this._isAuthenticated.set(false);
   }
 }

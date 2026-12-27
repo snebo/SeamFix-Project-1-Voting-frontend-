@@ -223,7 +223,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.isProfileMenuOpen.set(false);
-    this.authService.logout('');
+    this.authService.logout();
     this.userService.clearUser();
     this.searchService.clearSearch();
     this.router.navigate(['/login']);

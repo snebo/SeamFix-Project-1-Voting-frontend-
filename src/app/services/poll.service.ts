@@ -93,7 +93,7 @@ export class PollService {
   }
 
   updatePoll(id: string, data: any): Observable<PollResponse> {
-    return this.httpClient.put<PollResponse>(`${this.apiUrl}/poll/${id}`, data);
+    return this.httpClient.patch<PollResponse>(`${this.apiUrl}/poll/${id}`, data);
   }
 
   deletePoll(id: string): Observable<void> {

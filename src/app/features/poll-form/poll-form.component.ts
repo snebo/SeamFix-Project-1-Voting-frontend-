@@ -64,6 +64,8 @@ export class PollFormComponent implements OnInit {
           this.options.removeAt(0);
         }
         poll.options.forEach((opt) => this.addOption(opt.label));
+        // The server keeps a poll's options once people can vote on them.
+        this.options.disable();
         this.loading.set(false);
       },
       error: (err) => {
