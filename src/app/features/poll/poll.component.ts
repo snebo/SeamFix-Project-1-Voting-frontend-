@@ -1,101 +1,59 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { PollResponse, PollService } from '../../services/poll.service';
-import { BaseChartDirective } from 'ng2-charts';
-import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
+import { Component, computed, input } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { PollResponse } from '../../services/poll.service';
+import { isClosed, leader } from '../../shared/poll-utils';
 
+/** A poll in a list: the question, the current spread and how long is left. */
 @Component({
   selector: 'app-poll',
   standalone: true,
-  imports: [CommonModule, BaseChartDirective],
-  templateUrl: './poll.component.html',
-  styleUrl: './poll.component.css',
+  imports: [DecimalPipe, RouterLink],
+  template: `
+    <a class="card tile" [routerLink]="['/poll', poll().id]">
+      <div class="flex flex-wrap gap-2 mb-3">
+        @if (closed()) { <span class="chip">Closed</span> }
+        @else { <span class="chip chip-open">{{ timeLeft() }}</span> }
+        @if (voted()) { <span class="chip chip-done">You voted</span> }
+      </div>
+      <h3 [style.view-transition-name]="'poll-' + poll().id">{{ poll().title }}</h3>
+      <ul>
+        @for (option of poll().options; track option.id; let i = $index) {
+          <li>
+            <div class="flex justify-between gap-3 text-sm mb-1">
+              <span>{{ option.label }}</span>
+              <span class="font-semibold tabular-nums">{{ option.percentage | number: '1.0-0' }}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" [class.lead]="i === top()" [style.width.%]="option.percentage"></div></div>
+          </li>
+        }
+      </ul>
+      <p class="text-sm text-muted mt-auto pt-4">{{ poll().totalVoteCount | number }} {{ poll().totalVoteCount === 1 ? 'vote' : 'votes' }}</p>
+    </a>
+  `,
+  styles: `
+    :host { display: block; height: 100%; }
+    .tile { display: flex; flex-direction: column; height: 100%; padding: 1.4rem; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s; }
+    .tile:hover { transform: translateY(-4px); border-color: var(--color-moss); box-shadow: 0 24px 40px -28px #0b2e2280; }
+    h3 { font-size: 1.3rem; line-height: 1.2; font-weight: 700; margin-bottom: 1rem; }
+    li { margin-top: .7rem; }
+  `,
 })
-export class PollComponent implements OnInit {
-  @Input() poll!: PollResponse;
-  @Input() mode: 'standard' | 'featured' = 'standard';
-  public barChartOptions: ChartConfiguration['options'] = {
-    responsive: true,
-    maintainAspectRatio: false,
-    indexAxis: 'y',
-    scales: {
-      x: { display: false, grid: { display: false }, border: { display: false }, max: 100 },
-      y: { display: false, grid: { display: false }, border: { display: false } },
-    },
-    plugins: {
-      legend: { display: false },
-      tooltip: { enabled: false },
-    },
-  };
-  public barChartType: ChartType = 'bar';
-  public chartDataMap: Map<string, ChartData<'bar'>> = new Map();
-  private readonly router = inject(Router);
-  private readonly pollService = inject(PollService);
-
-  ngOnInit(): void {
-    if (this.poll && this.poll.options) {
-      this.poll.options.forEach((option) => {
-        const color = this.getOptionColor(option.id);
-        this.chartDataMap.set(option.id, {
-          labels: [''],
-          datasets: [
-            {
-              data: [option.percentage || 0],
-              backgroundColor: color,
-              borderRadius: 10,
-              barThickness: 8,
-            },
-          ],
-        });
-      });
-    }
-  }
-
-  getOptionColor(id: string): string {
-    const colors = ['#EF4444', '#3B82F6', '#10B981', '#F59E0B', '#6366F1'];
-    const index = parseInt(id) % colors.length;
-    return colors[index] || colors[0];
-  }
-
-  getStatusClass(): string {
-    switch (this.poll.status) {
-      case 'LIVE':
-        return 'bg-pink-50 text-pink-600 border-pink-100';
-      case 'TRENDING':
-        return 'bg-orange-50 text-orange-600 border-orange-100';
-      case 'NEW':
-        return 'bg-emerald-50 text-emerald-600 border-emerald-100';
-      case 'CLOSED':
-        return 'bg-gray-50 text-gray-500 border-gray-100';
-      default:
-        return 'bg-blue-50 text-blue-600 border-blue-100';
-    }
-  }
-
-  selectPoll() {
-    this.router.navigate(['/poll', this.poll.id]);
-  }
-
-  getTimeLeft(expiresAt: Date | string): string {
-    return calculateRemainingTime(expiresAt);
-  }
+export class PollComponent {
+  readonly poll = input.required<PollResponse>();
+  readonly voted = input(false);
+  readonly closed = computed(() => isClosed(this.poll()));
+  readonly top = computed(() => leader(this.poll().options));
+  readonly timeLeft = computed(() => calculateRemainingTime(this.poll().expiresAt));
 }
 
 export function calculateRemainingTime(expiryDate: Date | string): string {
-  const now = new Date();
-  const expiry = new Date(expiryDate);
-  const diffMs = expiry.getTime() - now.getTime();
-
-  if (diffMs <= 0) return 'Expired';
-
-  const diffSecs = Math.floor(diffMs / 1000);
-  const diffMins = Math.floor(diffSecs / 60);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffDays > 0) return `${diffDays}d left`;
-  if (diffHours > 0) return `${diffHours}h left`;
-  if (diffMins > 0) return `${diffMins}m left`;
-  return `${diffSecs}s left`;
+  const diffMs = new Date(expiryDate).getTime() - Date.now();
+  if (diffMs <= 0) return 'Closed';
+  const mins = Math.floor(diffMs / 60000);
+  const hours = Math.floor(mins / 60);
+  const days = Math.floor(hours / 24);
+  if (days > 0) return `${days} ${days === 1 ? 'day' : 'days'} left`;
+  if (hours > 0) return `${hours} ${hours === 1 ? 'hour' : 'hours'} left`;
+  return mins > 0 ? `${mins} min left` : 'Closing now';
 }
